@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="RailWave — Book train tickets, check fares, and manage bookings with a premium, modern experience.">
+    <title>RailWave - Premium Ticket Booking</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="theme-toggle" title="Toggle theme">
+        <i data-lucide="sun" class="icon-sun" style="width:20px;height:20px;"></i>
+        <i data-lucide="moon" class="icon-moon" style="width:20px;height:20px;"></i>
+    </button>
+
+    <main class="dashboard">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass-panel">
+            <div class="brand">
+                <img src="/static/logo.png" alt="RailWave" class="brand-logo">
+                <h1>RailWave</h1>
+            </div>
+            <nav>
+                <button class="nav-btn active" data-tab="available-trains"><i data-lucide="search"></i>Find
+                    Trains</button>
+                <button class="nav-btn" data-tab="check-fares"><i data-lucide="credit-card"></i>Check Fares</button>
+                <button class="nav-btn" data-tab="book-ticket"><i data-lucide="ticket"></i>Book Ticket</button>
+                <button class="nav-btn" data-tab="my-bookings"><i data-lucide="user"></i>My Bookings</button>
+                <button class="nav-btn" data-tab="cancel-booking"><i data-lucide="x-circle"></i>Cancel Booking</button>
+                <button class="nav-btn" data-tab="track-train"><i data-lucide="map-pin"></i>Track Train</button>
+                <button class="nav-btn" data-tab="passengers"><i data-lucide="users"></i>Passengers</button>
+                <button class="nav-btn" data-tab="stations"><i data-lucide="building-2"></i>Stations</button>
+                <button class="nav-btn" data-tab="seat-avail"><i data-lucide="armchair"></i>Seat Availability</button>
+            </nav>
+            <div class="user-profile">
+                <div class="avatar"><i data-lucide="user-circle"></i></div>
+                <div class="info">
+                    <span class="name">{{ mobile }}</span>
+                    <span class="status">Online</span>
+                </div>
+            </div>
+            <button class="btn-logout" id="btn-logout">
+                <i data-lucide="log-out" style="width:14px;height:14px;"></i> Logout
+            </button>
+        </aside>
+
+        <!-- Content Area -->
+        <section class="content-area">
+            <!-- Welcome Banner -->
+            <div class="welcome-banner glass-panel">
+                <div class="welcome-text">
+                    <h2 class="welcome-greeting" id="greeting-text">Good Morning 👋</h2>
+                    <p>Ready for your next journey? Explore trains, check fares, and book seamlessly.</p>
+                </div>
+                <div class="welcome-stats">
+                    <div class="mini-stat">
+                        <i data-lucide="train" style="width:18px;height:18px;color:#60a5fa;"></i>
+                        <div>
+                            <span class="mini-stat-value">10,000+</span>
+                            <span class="mini-stat-label">Trains</span>
+                        </div>
+                    </div>
+                    <div class="mini-stat">
+                        <i data-lucide="map" style="width:18px;height:18px;color:#34d399;"></i>
+                        <div>
+                            <span class="mini-stat-value">8,000+</span>
+                            <span class="mini-stat-label">Stations</span>
+                        </div>
+                    </div>
+                    <div class="mini-stat">
+                        <i data-lucide="clock" style="width:18px;height:18px;color:#f472b6;"></i>
+                        <div>
+                            <span class="mini-stat-value">24/7</span>
+                            <span class="mini-stat-label">Support</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Available Trains Tab -->
+            <div id="available-trains" class="tab-content active">
+                <div class="header">
+                    <div class="header-row">
+                        <div class="header-icon blue"><i data-lucide="search" style="width:24px;height:24px;"></i></div>
+                        <div>
+                            <h2>Available Trains</h2>
+                            <p>Search modern locomotives for your journey</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-panel form-card" data-depth>
+                    <form id="form-available-trains">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>From (Station Name or Code)</label>
+                                <div class="input-with-icon">
+                                    <i data-lucide="circle-dot" class="input-icon" style="color:#60a5fa;"></i>
+                                    <input type="text" id="trains-from" placeholder="e.g. NDLS or New Delhi" required>
+                                </div>
+                            </div>
+                            <div class="swap-icon-container">
+                                <button type="button" class="swap-btn" id="swap-stations-trains" title="Swap stations">
+                                    <i data-lucide="arrow-left-right" style="width:16px;height:16px;"></i>
+                                </button>
+                            </div>
+                            <div class="input-group">
+                                <label>To (Station Name or Code)</label>
+                                <div class="input-with-icon">
+                                    <i data-lucide="map-pin" class="input-icon" style="color:#f472b6;"></i>
+                                    <input type="text" id="trains-to" placeholder="e.g. BCT or Mumbai" required>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary btn-glow"><i data-lucide="search"
+                                style="width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px;"></i>Search
+                            Trains</button>
+                    </form>
+                </div>
+                <div id="trains-result" class="results-area hidden glass-panel mt-4"></div>
+            </div>
+
+            <!-- Check Fares Tab -->
+            <div id="check-fares" class="tab-content">
+                <div class="header">
+                    <div class="header-row">
+                        <div class="header-icon green"><i data-lucide="indian-rupee"
+                                style="width:24px;height:24px;"></i></div>
+                        <div>
+                            <h2>Check Fares</h2>
+                            <p>Transparent pricing for all travel classes</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-panel form-card" data-depth>
+                    <form id="form-check-fares">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>From (Station Name or Code)</label>
+                                <div class="input-with-icon">
+                                    <i data-lucide="circle-dot" class="input-icon" style="color:#60a5fa;"></i>
+                                    <input type="text" id="fares-from" placeholder="e.g. NDLS or New Delhi" required>
+                                </div>
+                            </div>
+                            <div class="swap-icon-container">
+                                <button type="button" class="swap-btn" id="swap-stations-fares" title="Swap stations">
+                                    <i data-lucide="arrow-left-right" style="width:16px;height:16px;"></i>
+                                </button>
+                            </div>
+                            <div class="input-group">
+                                <label>To (Station Name or Code)</label>
+                                <div class="input-with-icon">
+                                    <i data-lucide="map-pin" class="input-icon" style="color:#f472b6;"></i>
+                                    <input type="text" id="fares-to" placeholder="e.g. BCT or Mumbai" required>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary btn-glow"><i data-lucide="calculator"
+                                style="width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px;"></i>Calculate
+                            Fares</button>
+                    </form>
+                </div>
+                <div id="fares-result" class="results-area hidden glass-panel mt-4"></div>
+            </div>
+
+            <!-- Book Ticket Tab -->
+            <div id="book-ticket" class="tab-content">
+                <div class="header">
+                    <div class="header-row">
+                        <div class="header-icon purple"><i data-lucide="ticket" style="width:24px;height:24px;"></i>
+                        </div>
+                        <div>
+                            <h2>Book a Ticket</h2>
+                            <p>Secure your seat in seconds</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-panel form-card wide-form" data-depth>
+                    <form id="form-book-ticket">
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label>Train Number</label>
+                                <div class="input-with-icon">
+                                    <i data-lucide="hash" class="input-icon"></i>
+                                    <input type="number" id="book-train-no" placeholder="e.g. 12951" required>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label>Passenger Name</label>
+                                <div class="input-with-icon">
+                                    <i data-lucide="user" class="input-icon"></i>
+                                    <input type="text" id="book-name" placeholder="Full name" required maxlength="30">
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label>Mobile Number (10 digits)</label>
+                                <div class="input-with-icon">
+                                    <i data-lucide="smartphone" class="input-icon"></i>
+                                    <input type="tel" id="book-mobile" placeholder="10-digit number" required
+                                        pattern="[0-9]{10}">
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label>Aadhaar Number (12 digits)</label>
+                                <div class="input-with-icon">
+                                    <i data-lucide="id-card" class="input-icon"></i>
+                                    <input type="text" id="book-aadhaar" placeholder="12-digit Aadhaar" required
+                                        pattern="[0-9]{12}">
+                                </div>
+                            </div>
+                            <div class="input-group full-width">
+                                <label>Travel Class</label>
+                                <select id="book-class" required>
+                                    <option value="Sleeper">🛏️ Sleeper</option>
+                                    <option value="AC-3">❄️ AC 3-Tier (AC-3)</option>
+                                    <option value="AC-2">❄️ AC 2-Tier (AC-2)</option>
+                                    <option value="AC-1">⭐ First Class AC (AC-1)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary full-width-btn mt-4 btn-glow"><i data-lucide="check"
+                                style="width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px;"></i>Confirm
+                            Booking</button>
+                    </form>
+                </div>
+                <div id="book-result" class="results-area hidden glass-panel mt-4"></div>
+            </div>
+
+            <!-- My Bookings Tab -->
+            <div id="my-bookings" class="tab-content">
+                <div class="header">
+                    <div class="header-row">
+                        <div class="header-icon amber"><i data-lucide="list-ordered"
+                                style="width:24px;height:24px;"></i></div>
+                        <div>
+                            <h2>My Bookings</h2>
+                            <p>View your past and upcoming travels</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-panel form-card" data-depth>
+                    <form id="form-my-bookings">
+                        <div class="input-group">
+                            <label>Mobile Number</label>
+                            <div class="input-with-icon">
+                                <i data-lucide="smartphone" class="input-icon"></i>
+                                <input type="tel" id="my-bookings-mobile" placeholder="Enter 10 digit number" required
+                                    pattern="[0-9]{10}">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary btn-glow"><i data-lucide="download"
+                                style="width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px;"></i>Fetch
+                            Bookings</button>
+                    </form>
+                </div>
+                <div id="bookings-result" class="results-area hidden glass-panel mt-4"></div>
+            </div>
+
+            <!-- Cancel Booking Tab -->
+            <div id="cancel-booking" class="tab-content">
+                <div class="header">
+                    <div class="header-row">
+                        <div class="header-icon red"><i data-lucide="x-circle" style="width:24px;height:24px;"></i>
+                        </div>
+                        <div>
+                            <h2>Cancel Booking</h2>
+                            <p>Change of plans? We've got you covered.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-panel form-card" data-depth>
+                    <form id="form-cancel-booking">
+                        <div class="input-group">
+                            <label>Unique Booking ID</label>
+                            <div class="input-with-icon">
+                                <i data-lucide="hash" class="input-icon"></i>
+                                <input type="number" id="cancel-booking-id" placeholder="e.g. 1234" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary danger btn-glow"><i data-lucide="trash-2"
+                                style="width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px;"></i>Cancel
+                            Booking</button>
+                    </form>
+                </div>
+                <div id="cancel-result" class="results-area hidden glass-panel mt-4"></div>
+            </div>
+
+            <!-- Track Train Tab -->
+            <div id="track-train" class="tab-content">
+                <div class="header">
+                    <div class="header-row">
+                        <div class="header-icon teal"><i data-lucide="radar" style="width:24px;height:24px;"></i></div>
+                        <div>
+                            <h2>Track Train</h2>
+                            <p>Live running status of any train</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-panel form-card" data-depth>
+                    <form id="form-track-train">
+                        <div class="input-group">
+                            <label>Train Number</label>
+                            <div class="input-with-icon">
+                                <i data-lucide="train" class="input-icon"></i>
+                                <input type="number" id="track-train-no" placeholder="e.g. 12951" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary btn-glow"><i data-lucide="radar"
+                                style="width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px;"></i>Track
+                            Status</button>
+                    </form>
+                </div>
+                <div id="track-result" class="results-area hidden glass-panel mt-4"></div>
+            </div>
+
+            <!-- Passengers Tab -->
+            <div id="passengers" class="tab-content">
+                <div class="header">
+                    <div class="header-row">
+                        <div class="header-icon purple"><i data-lucide="users" style="width:24px;height:24px;"></i></div>
+                        <div>
+                            <h2>Passenger Records</h2>
+                            <p>View and search registered passengers</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-panel form-card" data-depth>
+                    <form id="form-passengers">
+                        <div class="input-group">
+                            <label>Search by Name, Mobile, or Aadhaar</label>
+                            <div class="input-with-icon">
+                                <i data-lucide="search" class="input-icon"></i>
+                                <input type="text" id="passenger-search" placeholder="Search passengers...">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary btn-glow"><i data-lucide="search" style="width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px;"></i>Search Passengers</button>
+                    </form>
+                </div>
+                <div id="passengers-result" class="results-area hidden glass-panel mt-4"></div>
+            </div>
+
+            <!-- Stations Tab -->
+            <div id="stations" class="tab-content">
+                <div class="header">
+                    <div class="header-row">
+                        <div class="header-icon green"><i data-lucide="building-2" style="width:24px;height:24px;"></i></div>
+                        <div>
+                            <h2>Station Directory</h2>
+                            <p>Browse all railway stations across India</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-panel form-card" data-depth>
+                    <form id="form-stations">
+                        <div class="input-group">
+                            <label>Search by Code, Name, City, or State</label>
+                            <div class="input-with-icon">
+                                <i data-lucide="search" class="input-icon"></i>
+                                <input type="text" id="station-search" placeholder="e.g. NDLS, Delhi, Maharashtra...">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary btn-glow"><i data-lucide="search" style="width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px;"></i>Search Stations</button>
+                    </form>
+                </div>
+                <div id="stations-result" class="results-area hidden glass-panel mt-4"></div>
+            </div>
+
+            <!-- Seat Availability Tab -->
+            <div id="seat-avail" class="tab-content">
+                <div class="header">
+                    <div class="header-row">
+                        <div class="header-icon amber"><i data-lucide="armchair" style="width:24px;height:24px;"></i></div>
+                        <div>
+                            <h2>Seat Availability</h2>
+                            <p>Check available seats for any train and date</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-panel form-card" data-depth>
+                    <form id="form-seat-avail">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Train Number</label>
+                                <div class="input-with-icon">
+                                    <i data-lucide="train" class="input-icon"></i>
+                                    <input type="number" id="seat-train-no" placeholder="e.g. 12951" required>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label>Travel Date (optional)</label>
+                                <div class="input-with-icon">
+                                    <i data-lucide="calendar" class="input-icon"></i>
+                                    <input type="date" id="seat-date">
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary btn-glow"><i data-lucide="search" style="width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px;"></i>Check Availability</button>
+                    </form>
+                </div>
+                <div id="seat-result" class="results-area hidden glass-panel mt-4"></div>
+            </div>
+
+        </section>
+    </main>
+
+    <script src="/static/script.js"></script>
+    <script>
+        // Initialize Lucide icons
+        try { lucide.createIcons(); } catch (e) { console.warn('Lucide icons not loaded'); }
+
+        // Dynamic greeting based on time of day
+        (function () {
+            const hour = new Date().getHours();
+            const el = document.getElementById('greeting-text');
+            if (!el) return;
+            if (hour < 12) el.textContent = 'Good Morning 👋';
+            else if (hour < 17) el.textContent = 'Good Afternoon ☀️';
+            else el.textContent = 'Good Evening 🌙';
+        })();
+
+        // Swap station buttons
+        document.querySelectorAll('.swap-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const form = btn.closest('form');
+                const inputs = form.querySelectorAll('input[type="text"]');
+                if (inputs.length >= 2) {
+                    const tmp = inputs[0].value;
+                    inputs[0].value = inputs[1].value;
+                    inputs[1].value = tmp;
+                    btn.style.transform = 'rotate(180deg)';
+                    setTimeout(() => btn.style.transform = '', 400);
+                }
+            });
+        });
+        // Theme toggle
+        (function () {
+            const toggle = document.getElementById('theme-toggle');
+            const saved = localStorage.getItem('railwave-theme');
+            if (saved) document.documentElement.setAttribute('data-theme', saved);
+            if (toggle) {
+                toggle.addEventListener('click', () => {
+                    const current = document.documentElement.getAttribute('data-theme');
+                    const next = current === 'light' ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', next);
+                    localStorage.setItem('railwave-theme', next);
+                    try { lucide.createIcons(); } catch (e) { }
+                });
+            }
+        })();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RailWave — Log in with your mobile number to book train tickets.">
+    <title>RailWave - Premium Ticket Booking</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="login-body">
+    <!-- Animated background -->
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Animated grid lines -->
+    <div class="grid-overlay"></div>
+
+    <!-- Floating particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="theme-toggle" title="Toggle theme">
+        <i data-lucide="sun" class="icon-sun" style="width:20px;height:20px;"></i>
+        <i data-lucide="moon" class="icon-moon" style="width:20px;height:20px;"></i>
+    </button>
+
+    <div class="landing-container">
+        <!-- ═══ LEFT: Hero Section ═══ -->
+        <div class="hero-section">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="badge-dot"></span>
+                    India's Smartest Rail Platform
+                </div>
+                <h1 class="hero-title">
+                    Travel Smarter<br>
+                    with <span class="gradient-text">RailWave</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Book tickets, track trains in real-time, and manage your journeys — all from one beautifully
+                    crafted dashboard.
+                </p>
+
+                <!-- Feature cards -->
+                <div class="feature-cards">
+                    <div class="feature-card" style="--delay: 0.1s">
+                        <div class="feature-icon"><i data-lucide="zap"></i></div>
+                        <div>
+                            <h4>Instant Booking</h4>
+                            <p>Book tickets in under 30 seconds with our streamlined process</p>
+                        </div>
+                    </div>
+                    <div class="feature-card" style="--delay: 0.2s">
+                        <div class="feature-icon"><i data-lucide="map-pin"></i></div>
+                        <div>
+                            <h4>Live Tracking</h4>
+                            <p>Real-time train status with station-by-station updates</p>
+                        </div>
+                    </div>
+                    <div class="feature-card" style="--delay: 0.3s">
+                        <div class="feature-icon"><i data-lucide="shield-check"></i></div>
+                        <div>
+                            <h4>Secure & Private</h4>
+                            <p>OTP-based login keeps your account safe and sound</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats row -->
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <span class="stat-value" data-target="10000">0</span>
+                        <span class="stat-suffix">+</span>
+                        <span class="stat-label">Trains</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-value" data-target="8000">0</span>
+                        <span class="stat-suffix">+</span>
+                        <span class="stat-label">Stations</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-value" data-target="99">0</span>
+                        <span class="stat-suffix">%</span>
+                        <span class="stat-label">Uptime</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Decorative animated train line -->
+            <div class="train-animation">
+                <div class="track-line"></div>
+                <div class="train-icon">🚄</div>
+            </div>
+        </div>
+
+        <!-- ═══ RIGHT: Login Card ═══ -->
+        <div class="login-section">
+            <div class="login-card glass-panel" data-depth>
+                <div class="login-brand">
+                    <img src="/static/logo.png" alt="RailWave" class="brand-logo">
+                    <h1>RailWave</h1>
+                </div>
+                <p class="login-subtitle">Welcome back! Sign in to continue</p>
+
+                <!-- Step 1: Mobile Number -->
+                <div id="step-mobile" class="login-step active">
+                    <div class="input-group">
+                        <label>Mobile Number</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="smartphone" class="input-icon"></i>
+                            <input type="tel" id="login-mobile" placeholder="Enter 10-digit number" pattern="[0-9]{10}"
+                                maxlength="10" required>
+                        </div>
+                    </div>
+                    <button id="btn-send-otp" class="btn-primary full-width-btn btn-glow">
+                        <i data-lucide="send"
+                            style="width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px;"></i>
+                        Send OTP
+                    </button>
+                </div>
+
+                <!-- Step 2: OTP Verification -->
+                <div id="step-otp" class="login-step">
+                    <div id="otp-banner" class="otp-display hidden">
+                        <i data-lucide="shield-check"
+                            style="width:18px;height:18px;display:inline-block;vertical-align:middle;margin-right:6px;"></i>
+                        Your OTP: <strong id="otp-code"></strong>
+                    </div>
+                    <div class="input-group">
+                        <label>One-Time Password</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="key-round" class="input-icon"></i>
+                            <input type="text" id="login-otp" placeholder="Enter 6-digit OTP" pattern="[0-9]{6}"
+                                maxlength="6" required>
+                        </div>
+                    </div>
+                    <button id="btn-verify-otp" class="btn-primary full-width-btn btn-glow">
+                        <i data-lucide="check-circle"
+                            style="width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px;"></i>
+                        Verify & Login
+                    </button>
+                    <button id="btn-resend" class="btn-link">Didn't receive? Resend OTP</button>
+                </div>
+
+                <!-- Error/Status Messages -->
+                <div id="login-message" class="login-message hidden"></div>
+
+                <!-- Trust badges -->
+                <div class="trust-badges">
+                    <div class="trust-item">
+                        <i data-lucide="lock" style="width:12px;height:12px;"></i>
+                        <span>256-bit SSL</span>
+                    </div>
+                    <div class="trust-item">
+                        <i data-lucide="shield" style="width:12px;height:12px;"></i>
+                        <span>Verified</span>
+                    </div>
+                    <div class="trust-item">
+                        <i data-lucide="clock" style="width:12px;height:12px;"></i>
+                        <span>24/7 Support</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        try { lucide.createIcons(); } catch (e) { console.warn('Lucide icons not loaded'); }
+
+        const mobileInput = document.getElementById('login-mobile');
+        const otpInput = document.getElementById('login-otp');
+        const btnSend = document.getElementById('btn-send-otp');
+        const btnVerify = document.getElementById('btn-verify-otp');
+        const btnResend = document.getElementById('btn-resend');
+        const stepMobile = document.getElementById('step-mobile');
+        const stepOtp = document.getElementById('step-otp');
+        const otpBanner = document.getElementById('otp-banner');
+        const otpCode = document.getElementById('otp-code');
+        const loginMsg = document.getElementById('login-message');
+
+        function showMessage(msg, isError = false) {
+            loginMsg.textContent = msg;
+            loginMsg.className = 'login-message ' + (isError ? 'error-msg' : 'success-msg');
+            loginMsg.classList.remove('hidden');
+        }
+
+        function hideMessage() {
+            loginMsg.classList.add('hidden');
+        }
+
+        async function sendOtp() {
+            const mobile = mobileInput.value.trim();
+            if (!/^\d{10}$/.test(mobile)) {
+                showMessage('Please enter a valid 10-digit mobile number', true);
+                return;
+            }
+            hideMessage();
+            btnSend.disabled = true;
+            btnSend.textContent = 'Sending...';
+
+            try {
+                const res = await fetch('/api/send-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mobile })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+
+                otpCode.textContent = data.otp;
+                otpBanner.classList.remove('hidden');
+
+                stepMobile.classList.remove('active');
+                stepOtp.classList.add('active');
+                otpInput.focus();
+            } catch (err) {
+                showMessage(err.message, true);
+            } finally {
+                btnSend.disabled = false;
+                btnSend.innerHTML = '<i data-lucide="send" style="width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px;"></i> Send OTP';
+                try { lucide.createIcons(); } catch (e) { }
+            }
+        }
+
+        async function verifyOtp() {
+            const mobile = mobileInput.value.trim();
+            const otp = otpInput.value.trim();
+            if (!/^\d{6}$/.test(otp)) {
+                showMessage('Please enter the 6-digit OTP', true);
+                return;
+            }
+            hideMessage();
+            btnVerify.disabled = true;
+            btnVerify.textContent = 'Verifying...';
+
+            try {
+                const res = await fetch('/api/verify-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mobile, otp })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+
+                showMessage('Login successful! Redirecting...', false);
+                setTimeout(() => { window.location.href = '/'; }, 800);
+            } catch (err) {
+                showMessage(err.message, true);
+                btnVerify.disabled = false;
+                btnVerify.innerHTML = '<i data-lucide="check-circle" style="width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px;"></i> Verify & Login';
+                try { lucide.createIcons(); } catch (e) { }
+            }
+        }
+
+        btnSend.addEventListener('click', sendOtp);
+        btnVerify.addEventListener('click', verifyOtp);
+        btnResend.addEventListener('click', () => {
+            stepOtp.classList.remove('active');
+            stepMobile.classList.add('active');
+            otpBanner.classList.add('hidden');
+            otpInput.value = '';
+            hideMessage();
+            mobileInput.focus();
+            sendOtp();
+        });
+
+        mobileInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendOtp(); });
+        otpInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyOtp(); });
+
+        // 3D tilt on login card
+        const card = document.querySelector('[data-depth]');
+        if (card) {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const rotateY = ((x - rect.width / 2) / (rect.width / 2)) * 4;
+                const rotateX = ((rect.height / 2 - y) / (rect.height / 2)) * 4;
+                card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(8px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) translateZ(0)';
+            });
+        }
+
+        // ─── Animated Counter ───
+        function animateCounters() {
+            document.querySelectorAll('.stat-value[data-target]').forEach(el => {
+                const target = +el.dataset.target;
+                const duration = 2000;
+                const start = performance.now();
+                function update(now) {
+                    const progress = Math.min((now - start) / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3); // easeOutCubic
+                    el.textContent = Math.floor(target * eased).toLocaleString();
+                    if (progress < 1) requestAnimationFrame(update);
+                }
+                requestAnimationFrame(update);
+            });
+        }
+
+        // ─── Floating Particles ───
+        function createParticles() {
+            const container = document.getElementById('particles');
+            if (!container) return;
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (4 + Math.random() * 6) + 's';
+                particle.style.width = particle.style.height = (2 + Math.random() * 3) + 'px';
+                container.appendChild(particle);
+            }
+        }
+
+        // Run on load
+        createParticles();
+        setTimeout(animateCounters, 600);
+
+        // Theme toggle
+        (function () {
+            const toggle = document.getElementById('theme-toggle');
+            const saved = localStorage.getItem('railwave-theme');
+            if (saved) document.documentElement.setAttribute('data-theme', saved);
+            if (toggle) {
+                toggle.addEventListener('click', () => {
+                    const current = document.documentElement.getAttribute('data-theme');
+                    const next = current === 'light' ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', next);
+                    localStorage.setItem('railwave-theme', next);
+                    try { lucide.createIcons(); } catch (e) { }
+                });
+            }
+        })();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,322 @@
+================================================================================
+                    ALL SQL COMMANDS - Railway Management System
+================================================================================
+
+
+--------------------------------------------------------------------------------
+  FILE: core/Checks.py
+--------------------------------------------------------------------------------
+
+-- 1. Check if 'railway' database exists
+USE railway;
+
+-- 2. Create database if not exists
+CREATE DATABASE railway;
+
+-- 3. Switch to railway database
+USE railway;
+
+-- 4. Create train_info table
+CREATE TABLE IF NOT EXISTS train_info (
+    Train_No            VARCHAR(10)  NOT NULL,
+    Train_Name          VARCHAR(50)  NOT NULL,
+    SEQ                 VARCHAR(10)  NOT NULL,
+    Station_Code        VARCHAR(20)  NOT NULL,
+    Station_Name        VARCHAR(30)  NOT NULL,
+    Arrival_Time        VARCHAR(20)  NOT NULL,
+    Departure_Time      VARCHAR(20)  NOT NULL,
+    Distance            VARCHAR(10)  NOT NULL,
+    Source_Station_Code  VARCHAR(20) NOT NULL,
+    Source_Station_Name  VARCHAR(70) NOT NULL,
+    Destination_Station_Code VARCHAR(20) NOT NULL,
+    Destination_Station_Name VARCHAR(60) NOT NULL
+);
+
+-- 5. Create bookings table
+CREATE TABLE IF NOT EXISTS bookings (
+    Train_No            INT          NOT NULL,
+    Passenger_Name      VARCHAR(30)  NOT NULL,
+    Mobile_No           VARCHAR(10)  NOT NULL,
+    Passenger_Adhaar    VARCHAR(12)  NOT NULL,
+    Date_Of_Booking     VARCHAR(20)  NOT NULL,
+    Booking_ID          INT          NOT NULL PRIMARY KEY,
+    Class               VARCHAR(20)  NOT NULL
+);
+
+-- 6. Create passengers table
+CREATE TABLE IF NOT EXISTS passengers (
+    Passenger_ID        INT          AUTO_INCREMENT PRIMARY KEY,
+    Name                VARCHAR(50)  NOT NULL,
+    Age                 INT,
+    Gender              VARCHAR(10),
+    Aadhaar_No          VARCHAR(12)  UNIQUE NOT NULL,
+    Mobile_No           VARCHAR(10)  NOT NULL,
+    Email               VARCHAR(50)
+);
+
+-- 7. Create stations table
+CREATE TABLE IF NOT EXISTS stations (
+    Station_ID          INT          AUTO_INCREMENT PRIMARY KEY,
+    Station_Code        VARCHAR(10)  UNIQUE NOT NULL,
+    Station_Name        VARCHAR(70)  NOT NULL,
+    City                VARCHAR(50),
+    State               VARCHAR(50)
+);
+
+-- 8. Create trains table
+CREATE TABLE IF NOT EXISTS trains (
+    Train_No            INT          PRIMARY KEY,
+    Train_Name          VARCHAR(50)  NOT NULL,
+    Train_Type          VARCHAR(20),
+    Total_Coaches       INT,
+    Run_Days            VARCHAR(30)
+);
+
+-- 9. Create train_schedule table
+CREATE TABLE IF NOT EXISTS train_schedule (
+    Schedule_ID         INT          AUTO_INCREMENT PRIMARY KEY,
+    Train_No            INT          NOT NULL,
+    Station_Code        VARCHAR(10),
+    Stop_Number         INT,
+    Arrival_Time        VARCHAR(10),
+    Departure_Time      VARCHAR(10),
+    Distance_From_Source INT,
+    Platform_No         INT
+);
+
+-- 10. Create coaches table
+CREATE TABLE IF NOT EXISTS coaches (
+    Coach_ID            INT          AUTO_INCREMENT PRIMARY KEY,
+    Train_No            INT          NOT NULL,
+    Coach_Name          VARCHAR(10),
+    Class               VARCHAR(20),
+    Total_Seats         INT
+);
+
+-- 11. Create seat_availability table
+CREATE TABLE IF NOT EXISTS seat_availability (
+    Availability_ID     INT          AUTO_INCREMENT PRIMARY KEY,
+    Train_No            INT          NOT NULL,
+    Class               VARCHAR(20),
+    Travel_Date         DATE,
+    Available_Seats     INT,
+    Waiting_List        INT          DEFAULT 0
+);
+
+-- 12. Create payments table
+CREATE TABLE IF NOT EXISTS payments (
+    Payment_ID          INT          AUTO_INCREMENT PRIMARY KEY,
+    Booking_ID          INT          NOT NULL,
+    Amount              DECIMAL(10,2) NOT NULL,
+    Payment_Method      VARCHAR(20),
+    Payment_Status      VARCHAR(20),
+    Payment_Date        DATETIME,
+    Transaction_ID      VARCHAR(30)
+);
+
+-- 13. Create cancellations table
+CREATE TABLE IF NOT EXISTS cancellations (
+    Cancellation_ID     INT          AUTO_INCREMENT PRIMARY KEY,
+    Booking_ID          INT          NOT NULL,
+    Cancellation_Date   DATETIME,
+    Refund_Amount       DECIMAL(10,2),
+    Refund_Status       VARCHAR(20),
+    Reason              VARCHAR(100)
+);
+
+
+--------------------------------------------------------------------------------
+  FILE: core/InsertData.py
+--------------------------------------------------------------------------------
+
+-- 14. Bulk insert train data from CSV file
+INSERT INTO train_info VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
+
+-- 15. Insert sample passengers
+INSERT INTO passengers (Name, Age, Gender, Aadhaar_No, Mobile_No, Email)
+VALUES (%s, %s, %s, %s, %s, %s);
+
+-- 16. Insert sample stations
+INSERT INTO stations (Station_Code, Station_Name, City, State)
+VALUES (%s, %s, %s, %s);
+
+-- 17. Insert sample trains
+INSERT INTO trains (Train_No, Train_Name, Train_Type, Total_Coaches, Run_Days)
+VALUES (%s, %s, %s, %s, %s);
+
+-- 18. Insert sample coaches
+INSERT INTO coaches (Train_No, Coach_Name, Class, Total_Seats)
+VALUES (%s, %s, %s, %s);
+
+-- 19. Insert sample seat availability
+INSERT INTO seat_availability (Train_No, Class, Travel_Date, Available_Seats, Waiting_List)
+VALUES (%s, %s, %s, %s, %s);
+
+
+--------------------------------------------------------------------------------
+  FILE: core/User_Functions.py  (CLI Version)
+--------------------------------------------------------------------------------
+
+-- 20. Search available trains by source and destination station codes
+SELECT Train_No, Source_Station_Name, Destination_Station_Name, Arrival_Time, Departure_Time
+FROM train_info
+WHERE Source_Station_Code = '{source}'
+  AND Destination_Station_Code = '{destination}';
+
+-- 21. Check fares - get train number and distance
+SELECT Train_No, Distance
+FROM train_info
+WHERE Source_Station_Code = '{source}'
+  AND Destination_Station_Code = '{destination}';
+
+-- 22. Show bookings by mobile number
+SELECT * FROM bookings
+WHERE Mobile_No = '{mobile_no}';
+
+-- 23. Get all existing Booking IDs (to generate a unique one)
+SELECT Booking_ID FROM bookings;
+
+-- 24. Insert a new booking
+INSERT INTO bookings
+VALUES({train_no}, '{name}', '{mobile}', '{adhaar}', '{date}', {booking_id}, '{class}');
+
+-- 25. Select a booking by Booking ID (before cancellation)
+SELECT * FROM bookings
+WHERE Booking_ID = {booking_id};
+
+-- 26. Delete/cancel a booking by Booking ID
+DELETE FROM bookings
+WHERE Booking_ID = {booking_id};
+
+
+--------------------------------------------------------------------------------
+  FILE: app.py  (Flask Web App Version)
+--------------------------------------------------------------------------------
+
+-- 27. Track train - get basic train info by train number
+SELECT Train_No, Train_Name, Source_Station_Name, Destination_Station_Name
+FROM train_info
+WHERE Train_No = %s
+LIMIT 1;
+
+-- 28. Search available trains (with fuzzy matching on station name)
+SELECT Train_No, Train_Name, Source_Station_Name, Destination_Station_Name,
+       MIN(Arrival_Time) AS Arrival_Time, MIN(Departure_Time) AS Departure_Time
+FROM train_info
+WHERE (Source_Station_Code = %s OR Source_Station_Name LIKE %s)
+  AND (Destination_Station_Code = %s OR Destination_Station_Name LIKE %s)
+GROUP BY Train_No, Train_Name, Source_Station_Name, Destination_Station_Name;
+
+-- 29. Check fares (with fuzzy matching on station name)
+SELECT Train_No, Train_Name, MAX(Distance) AS Distance
+FROM train_info
+WHERE (Source_Station_Code = %s OR Source_Station_Name LIKE %s)
+  AND (Destination_Station_Code = %s OR Destination_Station_Name LIKE %s)
+GROUP BY Train_No, Train_Name;
+
+-- 30. Show bookings by mobile number
+SELECT * FROM bookings
+WHERE Mobile_No = %s;
+
+-- 31. Get all existing Booking IDs (to generate a unique one)
+SELECT Booking_ID FROM bookings;
+
+-- 32. Insert a new booking (parameterized)
+INSERT INTO bookings
+    (Train_No, Passenger_Name, Mobile_No, Passenger_Adhaar, Date_Of_Booking, Booking_ID, Class)
+VALUES (%s, %s, %s, %s, %s, %s, %s);
+
+-- 33. Insert payment record for booking
+INSERT INTO payments
+    (Booking_ID, Amount, Payment_Method, Payment_Status, Payment_Date, Transaction_ID)
+VALUES (%s, %s, %s, %s, %s, %s);
+
+-- 34. Update seat availability after booking
+UPDATE seat_availability SET Available_Seats = Available_Seats - 1
+WHERE Train_No = %s AND Class = %s AND Travel_Date = CURDATE() AND Available_Seats > 0;
+
+-- 35. Select a booking by Booking ID (before cancellation)
+SELECT * FROM bookings
+WHERE Booking_ID = %s;
+
+-- 36. Get payment amount for refund calculation
+SELECT Amount FROM payments
+WHERE Booking_ID = %s AND Payment_Status = 'Success';
+
+-- 37. Insert cancellation record
+INSERT INTO cancellations
+    (Booking_ID, Cancellation_Date, Refund_Amount, Refund_Status, Reason)
+VALUES (%s, %s, %s, %s, %s);
+
+-- 38. Update seat availability after cancellation
+UPDATE seat_availability SET Available_Seats = Available_Seats + 1
+WHERE Train_No = %s AND Class = %s AND Travel_Date = CURDATE();
+
+-- 39. Delete/cancel a booking by Booking ID
+DELETE FROM bookings
+WHERE Booking_ID = %s;
+
+-- 40. Search passengers
+SELECT * FROM passengers
+WHERE Name LIKE %s OR Mobile_No LIKE %s OR Aadhaar_No LIKE %s;
+
+-- 41. List all passengers
+SELECT * FROM passengers;
+
+-- 42. Search stations
+SELECT * FROM stations
+WHERE Station_Code LIKE %s OR Station_Name LIKE %s OR City LIKE %s OR State LIKE %s;
+
+-- 43. List all stations
+SELECT * FROM stations;
+
+-- 44. Check seat availability by train and date
+SELECT sa.*, t.Train_Name FROM seat_availability sa
+LEFT JOIN trains t ON sa.Train_No = t.Train_No
+WHERE sa.Train_No = %s AND sa.Travel_Date = %s;
+
+-- 45. Check seat availability by train (all dates)
+SELECT sa.*, t.Train_Name FROM seat_availability sa
+LEFT JOIN trains t ON sa.Train_No = t.Train_No
+WHERE sa.Train_No = %s ORDER BY sa.Travel_Date;
+
+-- 46. Get payments by booking ID
+SELECT p.*, b.Passenger_Name, b.Train_No FROM payments p
+LEFT JOIN bookings b ON p.Booking_ID = b.Booking_ID
+WHERE p.Booking_ID = %s;
+
+-- 47. Get payments by mobile number
+SELECT p.*, b.Passenger_Name, b.Train_No FROM payments p
+LEFT JOIN bookings b ON p.Booking_ID = b.Booking_ID
+WHERE b.Mobile_No = %s;
+
+-- 48. Get recent payments
+SELECT p.*, b.Passenger_Name, b.Train_No FROM payments p
+LEFT JOIN bookings b ON p.Booking_ID = b.Booking_ID
+ORDER BY p.Payment_Date DESC LIMIT 50;
+
+-- 49. Get recent cancellations
+SELECT c.*, b.Passenger_Name, b.Train_No FROM cancellations c
+LEFT JOIN bookings b ON c.Booking_ID = b.Booking_ID
+ORDER BY c.Cancellation_Date DESC LIMIT 50;
+
+
+================================================================================
+  SUMMARY
+================================================================================
+
+  Total SQL Commands : 49
+  Database           : railway
+  Tables             : train_info, bookings, passengers, stations, trains,
+                       train_schedule, coaches, seat_availability, payments,
+                       cancellations
+
+  DDL Commands (CREATE/ALTER)   : 11 (CREATE DATABASE, CREATE TABLE x10)
+  DML Commands (SELECT)         : 18
+  DML Commands (INSERT)         : 10
+  DML Commands (UPDATE)         : 2
+  DML Commands (DELETE)         : 2
+  Other (USE)                   : 2
+  Bulk Insert (executemany)     : 4
+
+================================================================================
